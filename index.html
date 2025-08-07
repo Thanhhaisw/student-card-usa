@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1024">
+    <title>Student Card USA</title>
+    <style>
+        body {
+            background-color: #CCCC99;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            margin-top: -150px;
+        }
+        .container {
+            position: relative;
+            width: 1024px;
+            height: 647px;
+            margin: 20px auto;
+        }
+        .background-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .overlay-img {
+            position: absolute;
+            top: 70.1px;
+            left: 31.8px;
+            width: 355px;
+            height: 355px;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 20px;
+            text-align: center;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+        .overlay-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+        .text-overlay {
+            position: absolute;
+            top: 230px; /* Cách top 230px */
+            left: 405px;
+            width: 550px;
+            height: 337px; /* Điều chỉnh để cách đáy 80px */
+            color: #333333;
+            font-size: 28px;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: 15px;
+            box-sizing: border-box;
+            line-height: 1.1;
+        }
+        .text-row {
+            margin-bottom: 43px; /* Chia đều khoảng cách giữa 3 hàng */
+        }
+        .text-row.name {
+            font-size: 32px;
+        }
+        .text-row.name .label {
+            font-weight: normal;
+        }
+        .text-row.name .value {
+            font-weight: bold;
+        }
+        .text-row.columns {
+            display: flex;
+            justify-content: space-between;
+        }
+        .text-column {
+            flex: 1;
+            text-align: left;
+        }
+        .text-column .label {
+            font-weight: normal;
+        }
+        .text-column .value {
+            font-weight: bold;
+        }
+        .barcode-row {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .barcode {
+            width: 510px;
+            height: 80px;
+            margin-bottom: 10px;
+        }
+        .barcode-numbers {
+            font-size: 43px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            width: 510px;
+            text-align: center;
+        }
+        .controls {
+            margin: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 1024px;
+            align-items: center;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            width: 1024px;
+        }
+        .button-group button {
+            flex: 1;
+            padding: 15px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            text-align: center;
+            border: none;
+            box-sizing: border-box;
+            font-size: 30px;
+        }
+        .button-group button:hover {
+            background: #0056b3;
+        }
+        .button-group button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        .color-picker-container {
+            width: 100%;
+            max-width: 1024px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 50px;
+        }
+        .color-picker-label {
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #0056b3;
+        }
+        input[type="color"] {
+            width: 100%;
+            max-width: 1024px;
+            height: 80px;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+        .error-message {
+            color: red;
+            font-size: 23px;
+            text-align: center;
+            margin-top: 10px;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="http://nthtools.wapsite.me/images/student-card-usa.png" alt="Ảnh nền" class="background-img">
+        <div class="overlay-img">
+            <span id="imageStatus">Đang tải ảnh...</span>
+            <img id="uploadedImage" alt="Ảnh chèn" crossOrigin="anonymous">
+        </div>
+        <div class="text-overlay" id="textOverlay">
+            <div class="text-row name">
+                <span class="label">Name: </span><span class="value" id="studentName">Đang tải...</span>
+            </div>
+            <div class="text-row columns">
+                <div class="text-column">
+                    <div class="label">Card ID:</div>
+                    <div class="value" id="cardId">Đang tải...</div>
+                </div>
+                <div class="text-column">
+                    <div class="label">D.O.B.:</div>
+                    <div class="value" id="dob">Đang tải...</div>
+                </div>
+                <div class="text-column">
+                    <div class="label">Expiry date:</div>
+                    <div class="value" id="expiryDate">Đang tải...</div>
+                </div>
+            </div>
+            <div class="barcode-row">
+                <img id="barcode" class="barcode" alt="Barcode">
+                <div id="barcodeNumbers" class="barcode-numbers">Đang tải...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="button-group">
+            <button onclick="randomInfo()">Thông tin ngẫu nhiên</button>
+            <button id="saveButton" onclick="saveImage()" disabled>Lưu ảnh thẻ</button>
+        </div>
+        <div class="color-picker-container">
+            <span class="color-picker-label">Đổi màu văn bản</span>
+            <input type="color" id="colorInput" onchange="updateTextColor()" value="#333333">
+        </div>
+        <div id="errorMessage" class="error-message"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script>
+        function updateTextColor() {
+            const textOverlay = document.getElementById('textOverlay');
+            const colorInput = document.getElementById('colorInput').value;
+            textOverlay.style.color = colorInput;
+        }
+
+        function generateRandomBarcodeNumber() {
+            const numbers = Array.from({ length: 16 }, () => Math.floor(Math.random() * 10));
+            return numbers.join('');
+        }
+
+        function formatBarcodeNumber(number) {
+            return number.match(/.{1,4}/g).join(' ');
+        }
+
+        async function randomInfo() {
+            const saveButton = document.getElementById('saveButton');
+            const errorMessage = document.getElementById('errorMessage');
+            const imageStatus = document.getElementById('imageStatus');
+            const uploadedImage = document.getElementById('uploadedImage');
+
+            // Reset trạng thái
+            saveButton.disabled = true;
+            errorMessage.textContent = '';
+            imageStatus.textContent = 'Đang tải ảnh...';
+            imageStatus.style.display = 'block';
+            uploadedImage.style.display = 'none';
+            uploadedImage.src = '';
+
+            // Danh sách 5 thông tin ngẫu nhiên
+            const randomData = [
+    { name: "Anna Thompson", dob: "12/03/1996", image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?q=80&w=1000" },
+    { name: "Brian Carter", dob: "25/08/1994", image: "https://images.unsplash.com/photo-1506794778202-6d8d17e0b9a7?q=80&w=1000" },
+    { name: "Clara Nguyen", dob: "07/11/1999", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1000" },
+    { name: "Daniel Lee", dob: "19/06/1993", image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1000" },
+    { name: "Emma Rodriguez", dob: "03/02/2000", image: "https://images.unsplash.com/photo-1492633423870-43d1cd2775eb?q=80&w=1000" },
+    { name: "Felix Parker", dob: "28/09/1997", image: "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?q=80&w=1000" },
+    { name: "Grace Kim", dob: "14/05/1995", image: "https://images.unsplash.com/photo-1524504388940-2f7d7f4b19a2?q=80&w=1000" },
+    { name: "Henry Adams", dob: "09/12/1998", image: "https://images.unsplash.com/photo-1504257432389-52343af06ae3?q=80&w=1000" },
+    { name: "Isabella Chen", dob: "22/07/1996", image: "https://images.unsplash.com/photo-1531123897727-8f129e1688d6?q=80&w=1000" },
+    { name: "Jack Wilson", dob: "01/04/1994", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1000" },
+    { name: "Kelly Martinez", dob: "17/10/1999", image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1000" },
+    { name: "Liam Brown", dob: "05/01/1993", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000" },
+    { name: "Mia Lopez", dob: "30/06/1997", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1000" },
+    { name: "Noah Davis", dob: "11/08/1995", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000" },
+    { name: "Olivia Garcia", dob: "23/03/2000", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1000" },
+    { name: "Peter Evans", dob: "08/09/1994", image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1000" },
+    { name: "Quinn Taylor", dob: "15/12/1996", image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?q=80&w=1000" },
+    { name: "Rachel Lee", dob: "04/02/1998", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1000" },
+    { name: "Samuel Clark", dob: "27/05/1993", image: "https://images.unsplash.com/photo-1506794778202-6d8d17e0b9a7?q=80&w=1000" },
+    { name: "Tara White", dob: "19/11/1999", image: "https://images.unsplash.com/photo-1492633423870-43d1cd2775eb?q=80&w=1000" },
+    { name: "Umar Khan", dob: "02/07/1995", image: "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?q=80&w=1000" },
+    { name: "Victoria Nguyen", dob: "13/04/1997", image: "https://images.unsplash.com/photo-1524504388940-2f7d7f4b19a2?q=80&w=1000" },
+    { name: "William Patel", dob: "25/10/1994", image: "https://images.unsplash.com/photo-1504257432389-52343af06ae3?q=80&w=1000" },
+    { name: "Xena Flores", dob: "06/01/1996", image: "https://images.unsplash.com/photo-1531123897727-8f129e1688d6?q=80&w=1000" },
+    { name: "Yusuf Ali", dob: "18/08/1998", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1000" },
+    { name: "Zoe Campbell", dob: "29/03/1993", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1000" },
+    { name: "Aaron Brooks", dob: "10/06/1997", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000" },
+    { name: "Bella Ortiz", dob: "21/09/1995", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1000" },
+    { name: "Caleb Rivera", dob: "03/12/1999", image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1000" },
+    { name: "Diana Foster", dob: "14/02/1994", image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?q=80&w=1000" },
+    { name: "Ethan Hayes", dob: "26/07/1996", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1000" },
+    { name: "Fiona Patel", dob: "08/11/1998", image: "https://images.unsplash.com/photo-1492633423870-43d1cd2775eb?q=80&w=1000" },
+    { name: "George Kim", dob: "20/04/1993", image: "https://images.unsplash.com/photo-1506794778202-6d8d17e0b9a7?q=80&w=1000" },
+    { name: "Hannah Scott", dob: "01/10/1997", image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1000" },
+    { name: "Ian Murphy", dob: "12/05/1995", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000" },
+    { name: "Jasmine Lee", dob: "24/08/1999", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1000" },
+    { name: "Kevin Tran", dob: "05/03/1994", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000" },
+    { name: "Lily Evans", dob: "17/06/1996", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1000" },
+    { name: "Mason Wright", dob: "28/11/1998", image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1000" },
+    { name: "Nora Baker", dob: "09/02/1993", image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?q=80&w=1000" },
+    { name: "Owen Carter", dob: "22/07/1997", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1000" },
+    { name: "Paige Nguyen", dob: "03/12/1995", image: "https://images.unsplash.com/photo-1492633423870-43d1cd2775eb?q=80&w=1000" },
+    { name: "Quentin Fox", dob: "15/04/1999", image: "https://images.unsplash.com/photo-1506794778202-6d8d17e0b9a7?q=80&w=1000" },
+    { name: "Rose Patel", dob: "27/09/1994", image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1000" },
+    { name: "Simon Reed", dob: "08/01/1996", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000" },
+    { name: "Tina Lopez", dob: "20/06/1998", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1000" },
+    { name: "Victor Chan", dob: "01/11/1993", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000" },
+    { name: "Wendy Kim", dob: "13/03/1997", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1000" },
+    { name: "Xavier Brown", dob: "25/08/1995", image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1000" },
+    { name: "Yara Wilson", dob: "06/02/1999", image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?q=80&w=1000" },
+{ name: "Abigail Foster", dob: "14/01/1994", image: "https://images.unsplash.com/photo-1521566652839-697aa473761a?q=80&w=1000" }, { name: "Benjamin Hughes", dob: "27/05/1996", image: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=1000" }, { name: "Charlotte Kim", dob: "09/08/1998", image: "https://images.unsplash.com/photo-1520813792240-56fc4a3765a7?q=80&w=1000" }, { name: "David Morgan", dob: "21/03/1993", image: "https://images.unsplash.com/photo-1503023345310-bd7c1de61c7d?q=80&w=1000" }, { name: "Eleanor Price", dob: "03/10/1997", image: "https://images.unsplash.com/photo-1517365830460-955ce3ccd263?q=80&w=1000" }, { name: "Finn Sullivan", dob: "16/06/1995", image: "https://images.unsplash.com/photo-1532074205216-d0e1f4b87368?q=80&w=1000" }, { name: "Gabriella Torres", dob: "28/11/1999", image: "https://images.unsplash.com/photo-1524502397800-2eeaad7c3fe5?q=80&w=1000" }, { name: "Harrison Bell", dob: "11/02/1994", image: "https://images.unsplash.com/photo-1518806118471-f34b2f29b5c7?q=80&w=1000" }, { name: "Isabelle Yang", dob: "24/07/1996", image: "https://images.unsplash.com/photo-1542596768-5d1d21f81d98?q=80&w=1000" }, { name: "Jacob Myers", dob: "05/12/1998", image: "https://images.unsplash.com/photo-1519340241574-1a2c47b2d9d6?q=80&w=1000" }, { name: "Katherine Diaz", dob: "17/04/1993", image: "https://images.unsplash.com/photo-1516726817505-7d81e88b8e02?q=80&w=1000" }, { name: "Logan Fisher", dob: "30/09/1997", image: "https://images.unsplash.com/photo-1531384441138-2736e62e0919?q=80&w=1000" }, { name: "Madison Gray", dob: "12/01/1995", image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?q=80&w=1000" }, { name: "Nathaniel Ward", dob: "25/06/1999", image: "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?q=80&w=1000" }, { name: "Olive Bennett", dob: "07/11/1994", image: "https://images.unsplash.com/photo-1516726817505-7d81e88b8e02?q=80&w=1000" }, { name: "Abigail Moore", dob: "14/01/1994", image: "https://images.unsplash.com/photo-1524504388940-2f7d7f4b19a2?q=80&w=1000" },
+    { name: "Benjamin Hall", dob: "29/05/1996", image: "https://images.unsplash.com/photo-1504257432389-52343af06ae3?q=80&w=1000" },
+    { name: "Charlotte Green", dob: "03/10/1998", image: "https://images.unsplash.com/photo-1531123897727-8f129e1688d6?q=80&w=1000" },
+    { name: "David Torres", dob: "18/07/1993", image: "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?q=80&w=1000" },
+    { name: "Ella Phillips", dob: "22/02/1997", image: "https://images.unsplash.com/photo-1492633423870-43d1cd2775eb?q=80&w=1000" },
+    { name: "Finn Walker", dob: "09/09/1995", image: "https://images.unsplash.com/photo-1506794778202-6d8d17e0b9a7?q=80&w=1000" },
+    { name: "Gabriella King", dob: "11/04/1999", image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1000" },
+    { name: "Harrison Young", dob: "26/12/1994", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000" },
+    { name: "Isabelle Turner", dob: "05/06/1996", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1000" },
+    { name: "Jacob Hill", dob: "20/03/1998", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000" },
+    { name: "Kayla Adams", dob: "07/08/1993", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1000" },
+    { name: "Lucas Perez", dob: "12/11/1997", image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1000" },
+    { name: "Madison Cox", dob: "28/01/1995", image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?q=80&w=1000" },
+    { name: "Nathan Bell", dob: "15/05/1999", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1000" },
+    { name: "Olive Stewart", dob: "02/10/1994", image: "https://images.unsplash.com/photo-1492633423870-43d1cd2775eb?q=80&w=1000" },
+    { name: "Patrick Ward", dob: "19/07/1996", image: "https://images.unsplash.com/photo-1506794778202-6d8d17e0b9a7?q=80&w=1000" },
+    { name: "Quinn Foster", dob: "04/02/1998", image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1000" },
+    { name: "Ruby Collins", dob: "27/09/1993", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000" },
+    { name: "Sean Bailey", dob: "08/04/1997", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1000" },
+    { name: "Tessa Brooks", dob: "23/12/1995", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000" },
+    { name: "Ulysses Diaz", dob: "10/06/1999", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1000" },
+    { name: "Violet Morgan", dob: "17/03/1994", image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1000" },
+    { name: "Wyatt Ross", dob: "01/08/1996", image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?q=80&w=1000" },
+    { name: "Xena Carter", dob: "14/11/1998", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?q=80&w=1000" },
+    { name: "Yale Fisher", dob: "29/05/1993", image: "https://images.unsplash.com/photo-1492633423870-43d1cd2775eb?q=80&w=1000" },
+    { name: "Zara Hughes", dob: "06/02/1997", image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1000" },
+    { name: "Adam Bennett", dob: "21/09/1995", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000" },
+    { name: "Bethany Price", dob: "12/04/1999", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1000" },
+    { name: "Colin Gray", dob: "25/07/1994", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000" },
+    { name: "Delilah Stone", dob: "08/12/1996", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1000" }
+];
+
+            // Chọn ngẫu nhiên một bộ dữ liệu
+            const selectedData = randomData[Math.floor(Math.random() * randomData.length)];
+
+            // Cập nhật tên
+            document.getElementById('studentName').textContent = selectedData.name;
+
+            // Cập nhật ngày sinh
+            document.getElementById('dob').textContent = selectedData.dob;
+
+            // Tải ảnh
+            try {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.src = selectedData.image;
+                img.onload = () => {
+                    uploadedImage.src = img.src;
+                    uploadedImage.style.display = 'block';
+                    imageStatus.style.display = 'none';
+                    saveButton.disabled = false;
+                };
+                img.onerror = () => {
+                    imageStatus.textContent = 'Không tải được ảnh';
+                    errorMessage.textContent = 'Lỗi tải ảnh từ internet. Vui lòng thử lại.';
+                    saveButton.disabled = true;
+                };
+            } catch (error) {
+                console.error('Lỗi khi tải ảnh:', error);
+                imageStatus.textContent = 'Không tải được ảnh';
+                errorMessage.textContent = 'Lỗi tải ảnh từ internet. Vui lòng thử lại.';
+                saveButton.disabled = true;
+            }
+
+            // Random Card ID
+            const cardId = Math.floor(10000000 + Math.random() * 90000000).toString();
+            document.getElementById('cardId').textContent = cardId;
+
+            // Random Expiry Date
+            const expiryDates = ['02/03/2026', '15/06/2027', '30/09/2028', '10/01/2026', '23/07/2027', '05/11/2028', '18/04/2029', '08/08/2026', '19/02/2027', '27/06/2028', '04/10/2029', '11/03/2026', '22/05/2027', '16/09/2028', '29/12/2029', '06/04/2026', '14/07/2027', '25/10/2028', '09/01/2029', '20/02/2026', '03/06/2027', '13/08/2028', '21/11/2029', '07/05/2026', '16/09/2027', '28/12/2028', '10/03/2029', '13/06/2026', '26/10/2027', '17/01/2028', '30/04/2029', '02/07/2026', '15/11/2027', '08/02/2028', '23/06/2029', '04/08/2026', '19/12/2027', '06/03/2028', '18/07/2029', '09/09/2026', '23/01/2027', '11/05/2028', '24/08/2029', '17/10/2026', '30/03/2027', '14/06/2028', '07/09/2029', '21/11/2026', '04/02/2027', '16/07/2028', '25/10/2029', '12/12/2026', '01/04/2027', '27/08/2028', '06/11/2029', '03/01/2026', '18/05/2027', '10/10/2028', '28/12/2029', '07/03/2026', '20/06/2027', '02/11/2028', '11/01/2029', '15/04/2026', '29/07/2027', '19/12/2028', '09/02/2029', '06/06/2026', '17/09/2027', '24/01/2028', '13/04/2029', '19/07/2026', '02/10/2027', '11/02/2028', '26/03/2029', '28/08/2026', '10/11/2027', '04/03/2028', '15/05/2029', '12/09/2026', '23/12/2027', '14/04/2028', '30/06/2029', '04/10/2026', '16/01/2027', '25/05/2028', '09/08/2029', '18/11/2026', '03/03/2027', '05/06/2028', '20/09/2029', '27/12/2026', '11/04/2027', '18/07/2028', '29/10/2029', '05/02/2026', '19/05/2027', '30/08/2028', '10/11/2029', '14/03/2026'];
+            document.getElementById('expiryDate').textContent = expiryDates[Math.floor(Math.random() * expiryDates.length)];
+
+            // Tạo và hiển thị barcode
+            const barcodeNumber = generateRandomBarcodeNumber();
+            document.getElementById('barcodeNumbers').textContent = formatBarcodeNumber(barcodeNumber);
+            JsBarcode("#barcode", barcodeNumber, {
+                format: "CODE128",
+                width: 2,
+                height: 80,
+                displayValue: false
+            });
+        }
+
+        function saveImage() {
+            const container = document.querySelector('.container');
+            html2canvas(container, { 
+                scale: 2,
+                useCORS: true,
+                logging: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'anh_the.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(error => {
+                console.error('Lỗi khi lưu ảnh:', error);
+                document.getElementById('errorMessage').textContent = 'Lỗi khi lưu ảnh. Vui lòng thử lại.';
+            });
+        }
+
+        window.onload = function() {
+            updateTextColor();
+            randomInfo();
+        };
+    </script>
+</body>
+</html>
